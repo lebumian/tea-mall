@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zbkj.admin.dao.OrderTestDao">
+
+
+    <select id="getByType" resultType="com.zbkj.admin.model.OrderTestMap">
+        SELECT mer_id, COUNT(1) AS number FROM eb_order WHERE `status` = #{type} GROUP BY mer_id
+    </select>
+
+    <select id="getBusinessDataOne" resultType="com.zbkj.common.request.develop.OrderTestDataResponse">
+        SELECT
+        o.create_time as date,
+        count(o.pay_price ) as salesAmountNum
+        FROM
+        eb_order AS o
+        WHERE o.is_del = 0
+        <if test="merId != 0 ">
+            and o.mer_id = #{merId}
+        </if>
+        and o.create_time
+        between #{startDate} and #{endDate}
+        GROUP BY
+        o.create_time;
+    </select>
+
+    <select id="getBusinessDataTwo" resultType="com.zbkj.common.request.develop.OrderTestDataResponse">
+        SELECT
+        o.create_time as date,
+        count(o.pay_price ) as refundAmountNum
+        FROM
+        eb_order AS o
+        WHERE
+        o.refund_status = 2 or o.refund_status = 3
+        AND o.is_del = 0
+        <if test="merId != 0 ">
+            and o.mer_id = #{merId}
+        </if>
+        and o.create_time
+        between #{startDate} and #{endDate}
+        GROUP BY
+        o.create_time;
+    </select>
+</mapper>

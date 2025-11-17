@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zbkj.service.dao.HomeTestDao">
+
+    <select id="getBusinessDataOne" resultType="com.zbkj.common.request.develop.BusinessDataResponse">
+        SELECT
+	        p.date as date,
+	        SUM( p.page_view ) as productVisitorsNum
+        FROM
+	        eb_product_day_record AS p
+        WHERE 1 = 1
+        <if test="merId != 0 ">
+            and p.mer_id = #{merId}
+        </if>
+            and p.date
+        between #{startDate} and #{endDate}
+        GROUP BY
+	        p.date;
+    </select>
+
+    <select id="getBusinessDataTwo" resultType="com.zbkj.common.request.develop.BusinessDataResponse">
+        SELECT
+	        m.date as date,
+	        SUM( m.visitors ) as visitorsNum
+        FROM
+	        eb_merchant_day_record AS m
+        WHERE 1 = 1
+        <if test="merId != 0 ">
+            and m.mer_id = #{merId}
+        </if>
+            and m.date
+        between #{startDate} and #{endDate}
+        GROUP BY
+	        m.date;
+    </select>
+
+    <select id="getBusinessDataThree" resultType="com.zbkj.common.request.develop.BusinessDataResponse">
+        SELECT
+            o.create_time as date,
+	        SUM(o.pay_price ) as salesAmount
+        FROM
+	        eb_order AS o
+        WHERE
+	        o.paid = 1
+	        AND o.is_del = 0
+        <if test="merId != 0 ">
+            and o.mer_id = #{merId}
+        </if>
+            and o.create_time
+        between #{startDate} and #{endDate}
+        GROUP BY
+	        o.create_time;
+    </select>
+
+    <select id="getBusinessDataFour" resultType="com.zbkj.common.request.develop.BusinessDataResponse">
+        SELECT
+            om.create_time as date,
+	        SUM( om.refund_price ) as refundAmount
+        FROM
+	        eb_order_detail om
+        WHERE 1 = 1
+        <if test="merId != 0 ">
+            and om.mer_id = #{merId}
+        </if>
+            and om.create_time
+        between #{startDate} and #{endDate}
+        GROUP BY
+	        om.create_time
+    </select>
+
+</mapper>
